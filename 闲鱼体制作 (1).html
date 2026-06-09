@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闲鱼体捡手机制作</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:#f5f5f5; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI"; }
+body { display:flex; flex-direction:column; }
+
+.header { background:#fff; padding:12px 16px; display:flex; align-items:flex-start; justify-content:space-between; border-bottom:1px solid #eee; flex-shrink:0; }
+.header-left { display:flex; align-items:flex-start; gap:6px; }
+.back-button { font-size:38px; font-weight:normal; color:#000; cursor:pointer; user-select:none; padding:0; background:transparent; border:none; line-height:1; margin-top:-3px; margin-bottom:-3px; height:31px; display:flex; align-items:center; margin-right:-2px; }
+.username-container { display:flex; flex-direction:column; gap:0; line-height:1.1; }
+.username { font-size:17px; font-weight:700; color:#000; outline:none; min-width:60px; padding:0; margin:0; }
+.member-name { font-size:12px; color:#888; outline:none; padding:0; min-width:80px; margin:0; }
+.member-name:focus { background:#f0f0f0; }
+.menu-dots { font-size:20px; font-weight:700; color:#000; cursor:pointer; user-select:none; padding:4px 8px; }
+
+.product-section { background:#fff; padding:10px 16px; flex-shrink:0; margin-bottom:0; position:relative; }
+.product-row { display:flex; gap:10px; align-items:flex-start; }
+.product-img-box { width:65px; height:65px; border-radius:10px; background:#f2f2f2; position:relative; overflow:hidden; flex-shrink:0; }
+.product-img-box img { width:100%; height:100%; object-fit:cover; }
+.upload-placeholder { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:#999; }
+.img-upload-input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.product-info-group { flex:1; display:flex; flex-direction:column; justify-content:flex-start; gap:4px; padding-top:2px; }
+.price-row, .shipping-row { display:flex; align-items:baseline; gap:4px; line-height:1.2; }
+.price-value { font-size:20px; font-weight:700; color:#ff3b30; }
+.shipping-row { font-size:12px; color:#333; }
+.status-tag { font-size:11px; color:#888; background:transparent; padding:0; width:fit-content; cursor:pointer; }
+
+.action-btn-area { position:absolute; right:16px; bottom:10px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.screenshot-btn { font-size:12px; color:#888; background:transparent; border:none; padding:0; cursor:pointer; }
+.yellow-action-btn { background:#ffd500; border:none; border-radius:30px; padding:6px 12px; font-size:13px; font-weight:600; color:#000; cursor:pointer; }
+.warning-bar { background:#ff3b30; color:#fff; font-size:11px; text-align:center; padding:8px 12px; }
+
+.chat-area { flex:1; padding:12px; background:#f8f8f8; overflow-y:auto; }
+.message-item { display:flex; margin-bottom:24px; position: relative; }
+.message-left { justify-content:flex-start; }
+.message-right { justify-content:flex-end; }
+.avatar { width:42px; height:42px; border-radius:50%; background:#e5e5e5; overflow:hidden; position:relative; flex-shrink:0; }
+.message-left .avatar { margin-right:10px; }
+.message-right .avatar { margin-left:10px; }
+.avatar img { width:100%; height:100%; object-fit:cover; }
+.avatar-input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.bubble { max-width:70%; min-width:40px; padding:10px 14px; border-radius:18px; font-size:15px; line-height:1.45; word-break:break-word; user-select:text; }
+.message-left .bubble { background:#e9e9ef; }
+.message-right .bubble { background:#ffd500; }
+.message-item.selected .bubble, .message-item.selected .avatar, .message-item.selected .voice-bubble, .system-msg.selected { opacity:0.45; filter:grayscale(0.2); }
+.system-msg { text-align:center; margin:10px 0; }
+.system-msg span { font-size:11px; color:#555; background:#e8e8e8; padding:4px 12px; border-radius:4px; display:inline-block; cursor:pointer; }
+
+.unread-mark {
+    position: absolute;
+    bottom: -18px;
+    right: 50px; 
+    font-size: 10px;
+    color: #ff9500;
+    cursor: pointer;
+    user-select: none;
+}
+.unread-mark.read {
+    color: #999;
+}
+
+.input-panel { border-top:1px solid #eee; padding:12px; background:#fff; flex-shrink:0; transition:height .2s; }
+.speaker-switch { display:flex; justify-content:space-between; margin-bottom:8px; }
+.switch-btn { border:1px solid #ccc; border-radius:20px; padding:4px 14px; font-size:12px; }
+.input-row { display:flex; gap:4px; align-items:center; }
+.voice-btn { width:36px; height:36px; border-radius:50%; border:1.5px solid #000; background:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.emoji-btn { width:55px; height:55px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:41px; flex-shrink:0; background:transparent; border:none; margin-right:-7px; font-weight:normal; }
+.chat-input { flex:1; border-radius:24px; border:none; background:#f0f0f0; padding:6px 14px; color:#333; resize:none; min-height:36px; max-height:120px; overflow-y:auto; line-height:24px; display:flex; align-items:center; }
+.chat-input::placeholder { color:#aaa; font-size:16px; font-weight:normal; }
+.chat-input:focus { outline:none; box-shadow:none; border:none; }
+.send-btn { background:#ffd500; color:#000; border:none; border-radius:30px; padding:8px 18px; font-size:14px; font-weight:600; display:none; }
+.plus-btn { width:28px; height:28px; border-radius:50%; border:1.5px solid #000; background:#fff; font-size:22px; font-weight:500; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-left:-4px; }
+.func-panel { display:none; gap:16px; margin-top:8px; }
+.func-item { cursor:pointer; font-size:12px; color:#fff; background:#000; border:1.5px solid #000; padding:4px 10px; border-radius:4px; }
+.delete-bar { display:none; position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #ddd; padding:12px; z-index:99; }
+.delete-bar button { width:100%; padding:12px; font-size:16px; background:#000; color:#fff; border:none; border-radius:30px; cursor:pointer; }
+
+.hold-to-speak { display:none; flex:1; height:36px; border-radius:24px; border:1.5px solid #000; background:#fff; font-size:16px; font-weight:700; align-items:center; justify-content:center; cursor:pointer; }
+.voice-bubble { max-width:70%; min-width:120px; padding:10px 14px; border-radius:18px; background:#e9e9ef; user-select:text; }
+.voice-bubble.right { background:#ffd500; }
+.voice-content { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.voice-duration { font-size:15px; font-weight:500; color:#333; min-width:28px; outline:none; display:flex; align-items:center; }
+.voice-duration::after { content:'"'; font-weight:normal; }
+.sound-wave { display:flex; align-items:center; height:16px; gap:2px; }
+.sound-wave.left { order:-1; }
+.sound-wave.right { order:1; }
+.sound-wave.left .wave-bar { width:1.5px; height:6px; background:#333; border-radius:0.75px; animation:soundWaveLeft 1.2s ease-in-out infinite; }
+.sound-wave.right .wave-bar { width:1.5px; height:6px; background:#333; border-radius:0.75px; animation:soundWaveRight 1.2s ease-in-out infinite; }
+.wave-bar:nth-child(1) { animation-delay:0s; }
+.wave-bar:nth-child(2) { animation-delay:0.2s; }
+.wave-bar:nth-child(3) { animation-delay:0.4s; }
+.wave-bar:nth-child(4) { animation-delay:0.6s; }
+.wave-bar:nth-child(5) { animation-delay:0.8s; }
+@keyframes soundWaveLeft { 0%,100%{height:3px;} 50%{height:9px;} }
+@keyframes soundWaveRight { 0%,100%{height:3px;} 50%{height:9px;} }
+.voice-text-line { height:1px; background:#ccc; margin:6px 0; }
+.voice-text { font-size:15px; color:#333; outline:none; min-height:18px; word-break:break-word; line-height:1.4; }
+</style>
+</head>
+
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="back-button" id="backButton">‹</div>
+        <div class="username-container">
+            <div class="username" contenteditable="true" id="username">用户名</div>
+            <div class="member-name" contenteditable="true" id="memberName">会员名:1***3</div>
+        </div>
+    </div>
+    <div class="menu-dots">⋯</div>
+</div>
+
+<div class="product-section">
+    <div class="product-row">
+        <div class="product-img-box">
+            <div class="upload-placeholder">上传商品图片</div>
+            <img id="productImg" style="display:none;">
+            <input type="file" class="img-upload-input" id="productUpload">
+        </div>
+        <div class="product-info-group">
+            <div class="price-row">
+                <span class="price-value">¥</span>
+                <input class="price-value" value="129.00" style="width:80px;border:none;background:transparent;">
+            </div>
+            <div class="shipping-row">含运费 ¥<input style="width:60px;border:none;background:transparent;" value="8.00"></div>
+            <div class="status-tag" id="statusTag">等待买家收货</div>
+        </div>
+        <div class="action-btn-area">
+            <button class="screenshot-btn" id="screenshotBtn">进入截图模式</button>
+            <button class="yellow-action-btn" id="actionBtn">确认收货</button>
+        </div>
+    </div>
+</div>
+
+<div class="warning-bar">引导您脱离闲鱼平台并且联系客服缴费的都是诈骗行为!</div>
+<div class="chat-area" id="chatArea"></div>
+
+<div class="delete-bar" id="deleteBar"><button id="deleteBtn">删除选中</button></div>
+
+<div class="input-panel" id="inputPanel">
+    <div class="speaker-switch">
+        <button class="switch-btn" id="speakerBtn">👈 左边说话</button>
+    </div>
+    <div class="func-panel" id="funcPanel">
+        <div class="func-item" onclick="insertImage()">发送图片</div>
+        <div class="func-item" onclick="insertShip()">收发货状态</div>
+        <div class="func-item" onclick="insertRecall()">撤回消息</div>
+        <div class="func-item" onclick="insertTime()">时间</div>
+        <div class="func-item" onclick="insertTrade()">交易消息</div>
+    </div>
+    <div class="input-row">
+        <div class="voice-btn" id="voiceBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+        </div>
+        <textarea class="chat-input" id="msgInput" placeholder="想跟TA说点什么…" rows="1"></textarea>
+        <div class="hold-to-speak" id="holdToSpeak">按住 说话</div>
+        <div class="emoji-btn" id="emojiBtn">☺</div>
+        <div class="plus-btn" id="plusBtn">+</div>
+        <button class="send-btn" id="sendBtn">发送</button>
+    </div>
+</div>
+
+<script>
+let speaker='left', screenshotMode=false, voiceMode=false;
+const chatArea=document.getElementById('chatArea'), msgInput=document.getElementById('msgInput'), sendBtn=document.getElementById('sendBtn'), plusBtn=document.getElementById('plusBtn'), emojiBtn=document.getElementById('emojiBtn'), funcPanel=document.getElementById('funcPanel'), speakerBtn=document.getElementById('speakerBtn'), deleteBar=document.getElementById('deleteBar'), inputPanel=document.getElementById('inputPanel'), screenshotBtn=document.getElementById('screenshotBtn'), voiceBtn=document.getElementById('voiceBtn'), holdToSpeak=document.getElementById('holdToSpeak'), backButton=document.getElementById('backButton'), memberName=document.getElementById('memberName');
+let longPressTimer=null, selecting=false;
+
+memberName.textContent='会员名:1***3';
+memberName.addEventListener('input', function(){ const t=this.textContent.replace(/[^a-zA-Z0-9]/g,''); this.textContent=t.length<=2?`会员名:${t}`:`会员名:${t.charAt(0)}***${t.charAt(t.length-1)}`; });
+
+const actionBtn=document.getElementById('actionBtn'), statusTag=document.getElementById('statusTag'), menuDots=document.querySelector('.menu-dots');
+const actionStates=['确认收货','提醒发货','提醒收货','去发货','立即购买','设置专拍价','去评价','查看评价'];
+let actionIndex=0;
+const statusStates=['等待买家收货','等待卖家发货','交易成功'];
+let statusIndex=0;
+
+statusTag.onclick=()=>{ statusIndex=(statusIndex+1)%statusStates.length; statusTag.innerText=statusStates[statusIndex]; };
+
+actionBtn.onclick=()=>{
+    actionIndex=(actionIndex+1)%actionStates.length;
+    actionBtn.innerText=actionStates[actionIndex];
+    if(actionStates[actionIndex]==='立即购买'){
+        actionBtn.style.background='#ff3b30';
+        actionBtn.style.color='#fff';
+    } else if(actionStates[actionIndex]==='设置专拍价'){
+        actionBtn.style.background='#f0f0f0';
+        actionBtn.style.color='#000';
+    } else {
+        actionBtn.style.background='#ffd500';
+        actionBtn.style.color='#000';
+    }
+
+    if (actionStates[actionIndex] === '立即购买' || actionStates[actionIndex] === '设置专拍价') {
+        statusTag.innerHTML = '<span contenteditable="true" style="outline:none;">省份</span>·<span contenteditable="true" style="outline:none;">城市</span>';
+        statusTag.onclick = null;
+    } else {
+        statusTag.innerText = statusStates[statusIndex];
+        statusTag.onclick = () => { 
+            statusIndex = (statusIndex + 1) % statusStates.length; 
+            statusTag.innerText = statusStates[statusIndex]; 
+        };
+    }
+};
+
+speakerBtn.onclick=()=>{ speaker=speaker==='left'?'right':'left'; speakerBtn.innerText=speaker==='left'?'👈 左边说话':'👉 右边说话'; };
+backButton.onclick=()=>alert('返回上一页');
+menuDots.onclick=()=>alert('菜单选项');
+
+function toggleScreenshotMode(){ screenshotMode=!screenshotMode; speakerBtn.style.display=screenshotMode?'none':'inline-block'; inputPanel.style.height=screenshotMode?'auto':''; funcPanel.style.display=screenshotMode?'none':'flex'; screenshotBtn.innerText=screenshotMode?'退出截图模式':'进入截图模式'; }
+screenshotBtn.onclick=toggleScreenshotMode;
+
+function updateInputState(){ 
+    const hasText=msgInput.value.trim();
+    sendBtn.style.display=hasText?'inline-block':'none';
+    plusBtn.style.display=hasText?'none':'inline-flex';
+    emojiBtn.style.display=hasText?'none':'inline-flex';
+    msgInput.style.height = 'auto';
+    msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+}
+voiceBtn.onclick=()=>{ 
+    voiceMode=!voiceMode; 
+    if(voiceMode){ 
+        msgInput.style.display='none'; 
+        holdToSpeak.style.display='flex'; 
+        plusBtn.style.display='none'; 
+        emojiBtn.style.display='none'; 
+        sendBtn.style.display='none'; 
+        funcPanel.style.display='none';
+        voiceBtn.style.borderColor='#ffd500'; 
+    } else{ 
+        msgInput.style.display='block'; 
+        holdToSpeak.style.display='none'; 
+        voiceBtn.style.borderColor='#000'; 
+        updateInputState(); 
+    } 
+};
+holdToSpeak.onclick=()=>addVoiceMsg(speaker);
+msgInput.addEventListener('input', updateInputState);
+sendBtn.onclick=()=>{ if(!msgInput.value.trim())return; addMsg(msgInput.value.trim(),speaker); msgInput.value=''; funcPanel.style.display='none'; updateInputState(); };
+plusBtn.onclick=()=>{ funcPanel.style.display=funcPanel.style.display==='none'?'flex':'none'; };
+
+function createUnreadMark() {
+    const mark = document.createElement('div');
+    mark.className = 'unread-mark';
+    mark.textContent = '未读';
+    mark.onclick = function(e) {
+        e.stopPropagation();
+        if (mark.textContent === '未读') {
+            mark.textContent = '已读';
+            mark.classList.add('read');
+        } else {
+            mark.textContent = '未读';
+            mark.classList.remove('read');
+        }
+    };
+    return mark;
+}
+
+function enableLongPress(el,wrapper){ 
+    el.addEventListener('pointerdown',()=>{ 
+        longPressTimer=setTimeout(()=>{ 
+            selecting=true; 
+            wrapper.classList.add('selected'); 
+            deleteBar.style.display='block'; 
+        },500); 
+    }); 
+    el.addEventListener('pointerup',()=>clearTimeout(longPressTimer)); 
+    el.addEventListener('pointerleave',()=>clearTimeout(longPressTimer)); 
+    el.addEventListener('click',()=>{ 
+        if(selecting){ 
+            wrapper.classList.toggle('selected'); 
+            const anySelected=document.querySelectorAll('.message-item.selected').length||document.querySelectorAll('.system-msg.selected').length; 
+            deleteBar.style.display=anySelected?'block':'none'; 
+        } 
+    }); 
+}
+
+function addMsg(text,side){ 
+    const item=document.createElement('div'); 
+    item.className=`message-item message-${side}`; 
+    const avatar=document.createElement('div'); 
+    avatar.className='avatar'; 
+    avatar.innerHTML=`<img style="display:none;"><input type="file" class="avatar-input" data-side="${side}">`; 
+    const bubble=document.createElement('div'); 
+    bubble.className='bubble'; 
+    bubble.innerText=text; 
+    enableLongPress(bubble,item); 
+    
+    if(side === 'right') {
+        const unreadMark = createUnreadMark();
+        item.appendChild(unreadMark);
+    }
+    
+    side==='left'?item.append(avatar,bubble):item.append(bubble,avatar); 
+    chatArea.appendChild(item); 
+    chatArea.scrollTop=chatArea.scrollHeight; 
+}
+
+let shipIndex=0, shipStates=['卖家已发货','你已发货','订单已签收','你已确认收货，交易成功','买家已确认收货，交易成功','退款成功，钱款已原路退返','卖家关闭了订单，钱款已原路退返','你关闭了订单，钱款已原路退返','不想宝贝被砍价？设置不砍价回复'];
+function insertShip(){ 
+    const div=document.createElement('div'); 
+    div.className='system-msg'; 
+    const span=document.createElement('span'); 
+    
+    if(shipIndex === 8) {
+        const text = shipStates[shipIndex];
+        const parts = text.split('？');
+        const part1 = document.createTextNode(parts[0] + '？');
+        const part2 = document.createElement('span');
+        part2.innerText = parts[1];
+        part2.style.color = '#00008B'; 
+        span.appendChild(part1);
+        span.appendChild(part2);
+    } else {
+        span.innerText = shipStates[shipIndex];
+    }
+    
+    span.onclick=()=>{ 
+        if(selecting)return; 
+        shipIndex=(shipIndex+1)%shipStates.length; 
+        
+        if(shipIndex === 8) {
+            const text = shipStates[shipIndex];
+            const parts = text.split('？');
+            span.innerHTML = '';
+            const part1 = document.createTextNode(parts[0] + '？');
+            const part2 = document.createElement('span');
+            part2.innerText = parts[1];
+            part2.style.color = '#00008B';
+            span.appendChild(part1);
+            span.appendChild(part2);
+        } else {
+            span.innerText = shipStates[shipIndex];
+        }
+    }; 
+    div.appendChild(span); 
+    enableLongPress(span,div); 
+    chatArea.appendChild(div); 
+    chatArea.scrollTop=chatArea.scrollHeight; 
+}
+
+let recallIndex=0, recallStates=['你撤回了一条消息','对方撤回了一条消息'];
+function insertRecall(){ const div=document.createElement('div'); div.className='system-msg'; const span=document.createElement('span'); span.innerText=recallStates[recallIndex]; span.onclick=()=>{ if(selecting)return; recallIndex=(recallIndex+1)%recallStates.length; span.innerText=recallStates[recallIndex]; }; div.appendChild(span); enableLongPress(span,div); chatArea.appendChild(div); chatArea.scrollTop=chatArea.scrollHeight; }
+
+function insertTime(){ const now=new Date(); const timeStr=`${String(now.getMonth()+1).padStart(2,'0')}–${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`; const div=document.createElement('div'); div.className='system-msg'; const span=document.createElement('span'); span.innerText=timeStr; span.contentEditable=true; span.style.cssText='font-size:11px;color:#555;background:transparent;padding:0;border:none;display:inline-block;cursor:text;outline:none;'; div.appendChild(span); enableLongPress(span,div); chatArea.appendChild(div); chatArea.scrollTop=chatArea.scrollHeight; }
+
+let tradeIndex=0, tradeStates=[{title:'我已付款，等待你发货',desc:'请包装好商品，并按照我在闲鱼上提供的地址发货'},{title:'我已拍下，待付款',desc:'请双方沟通并及时确认价格'},{title:'完成了评价',desc:'期待你的评价'},{title:'完成了评价',desc:'已完成互评，可以查看评价'},{title:'我发起了退款申请',desc:'等待你处理，请确认操作'},{title:'我拒绝退款申请',desc:'闲置交易需要友好协商，如协商失败可申请客服介入'},{title:'我发起了仅退款申请',desc:'等待你处理，请确认操作'},{title:'我已撤销申请退款',desc:'等待你处理，请确认操作'},{title:'我发起了退货退款申请',desc:'等待你处理，请先沟通商品问题及邮费承担方'}];
+function insertTrade(){ 
+    const item=document.createElement('div'); 
+    item.className=`message-item message-${speaker}`; 
+    const avatar=document.createElement('div'); 
+    avatar.className='avatar'; 
+    avatar.innerHTML=`<img style="display:none;"><input type="file" class="avatar-input" data-side="${speaker}">`; 
+    const bubble=document.createElement('div'); 
+    bubble.className='bubble'; 
+    bubble.style.padding='12px 14px'; 
+    const state=tradeStates[tradeIndex]; 
+    const wrapper=document.createElement('div'); 
+    const title=document.createElement('div'); 
+    title.innerText=state.title; 
+    title.style.fontWeight='700'; 
+    title.style.fontSize='15px'; 
+    title.style.marginBottom='6px'; 
+    const line=document.createElement('div'); 
+    line.style.height='1px'; 
+    line.style.backgroundColor='#ccc'; 
+    line.style.margin='6px 0'; 
+    const desc=document.createElement('div'); 
+    desc.innerText=state.desc; 
+    desc.style.fontSize='13px'; 
+    desc.style.color='#666'; 
+    wrapper.append(title,line,desc); 
+    bubble.appendChild(wrapper); 
+    bubble.onclick=()=>{ 
+        if(selecting)return; 
+        tradeIndex=(tradeIndex+1)%tradeStates.length; 
+        const newState=tradeStates[tradeIndex]; 
+        title.innerText=newState.title; 
+        desc.innerText=newState.desc; 
+    }; 
+    enableLongPress(bubble,item); 
+    
+    if(speaker === 'right') {
+        const unreadMark = createUnreadMark();
+        item.appendChild(unreadMark);
+    }
+    
+    speaker==='left'?item.append(avatar,bubble):item.append(bubble,avatar); 
+    chatArea.appendChild(item); 
+    chatArea.scrollTop=chatArea.scrollHeight; 
+}
+
+function addVoiceMsg(side){ 
+    const item=document.createElement('div'); 
+    item.className=`message-item message-${side}`; 
+    const avatar=document.createElement('div'); 
+    avatar.className='avatar'; 
+    avatar.innerHTML=`<img style="display:none;"><input type="file" class="avatar-input" data-side="${side}">`; 
+    const voiceBubble=document.createElement('div'); 
+    voiceBubble.className=`voice-bubble ${side==='right'?'right':''}`; 
+    const voiceContent=document.createElement('div'); 
+    voiceContent.className='voice-content'; 
+    const duration=document.createElement('div'); 
+    duration.className='voice-duration'; 
+    duration.contentEditable=true; 
+    duration.textContent='1'; 
+    const soundWave=document.createElement('div'); 
+    soundWave.className=`sound-wave ${side}`; 
+    for(let i=0;i<5;i++){ 
+        const bar=document.createElement('div'); 
+        bar.className='wave-bar'; 
+        soundWave.appendChild(bar); 
+    } 
+    voiceContent.appendChild(duration); 
+    voiceContent.appendChild(soundWave); 
+    const line=document.createElement('div'); 
+    line.className='voice-text-line'; 
+    const text=document.createElement('div'); 
+    text.className='voice-text'; 
+    text.contentEditable=true; 
+    text.textContent='输入转文字文案'; 
+    voiceBubble.appendChild(voiceContent); 
+    voiceBubble.appendChild(line); 
+    voiceBubble.appendChild(text); 
+    enableLongPress(voiceBubble,item); 
+    
+    if(side === 'right') {
+        const unreadMark = createUnreadMark();
+        item.appendChild(unreadMark);
+    }
+    
+    speaker==='left'?item.append(avatar,voiceBubble):item.append(voiceBubble,avatar); 
+    chatArea.appendChild(item); 
+    chatArea.scrollTop=chatArea.scrollHeight; 
+}
+
+chatArea.addEventListener('click',e=>{ if(e.target.closest('.message-item')||e.target.closest('.system-msg'))return; cancelSelect(); });
+chatArea.addEventListener('contextmenu',e=>{ const bubble=e.target.closest('.bubble'); if(!bubble||selecting)return; navigator.clipboard.writeText(bubble.innerText); });
+function cancelSelect(){ selecting=false; document.querySelectorAll('.message-item.selected').forEach(i=>i.classList.remove('selected')); document.querySelectorAll('.system-msg.selected').forEach(i=>i.classList.remove('selected')); deleteBar.style.display='none'; }
+deleteBtn.onclick=()=>{ document.querySelectorAll('.message-item.selected').forEach(i=>i.remove()); document.querySelectorAll('.system-msg.selected').forEach(i=>i.remove()); cancelSelect(); };
+
+function insertImage(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=e=>{ const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=ev=>{ const item=document.createElement('div'); item.className=`message-item message-${speaker}`; const avatar=document.createElement('div'); avatar.className='avatar'; avatar.innerHTML=`<img style="display:none;"><input type="file" class="avatar-input" data-side="${speaker}">`; const bubble=document.createElement('div'); bubble.className='bubble'; const img=document.createElement('img'); img.src=ev.target.result; img.style.cssText='max-width:180px;max-height:160px;border-radius:12px;display:block;'; bubble.appendChild(img); enableLongPress(bubble,item); 
+    
+    if(speaker === 'right') {
+        const unreadMark = createUnreadMark();
+        item.appendChild(unreadMark);
+    }
+    
+    speaker==='left'?item.append(avatar,bubble):item.append(bubble,avatar); chatArea.appendChild(item); chatArea.scrollTop=chatArea.scrollHeight; }; reader.readAsDataURL(file); }; inp.click(); }
+
+document.getElementById('productUpload').onchange=e=>{ const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=ev=>{ const img=document.getElementById('productImg'); img.src=ev.target.result; img.style.display='block'; document.querySelector('.upload-placeholder').style.display='none'; }; reader.readAsDataURL(file); };
+chatArea.addEventListener('change',e=>{ if(!e.target.classList.contains('avatar-input'))return; const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=ev=>{ document.querySelectorAll('.avatar-input').forEach(i=>{ if(i.dataset.side===e.target.dataset.side){ const img=i.closest('.avatar').querySelector('img'); img.src=ev.target.result; img.style.display='block'; } }); }; reader.readAsDataURL(file); });
+</script>
+</body>
+</html>
